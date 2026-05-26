@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>医考狙击手 | 阿虎医考 · 莫兰迪星空版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #c9e9f6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Nunito', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 1300px;
+            max-height: 850px;
+            background: #f0f9ff;
+            border-radius: 48px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1), inset 0 1px 2px rgba(255,255,255,0.8);
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: linear-gradient(145deg, #e0f3fa 0%, #b8e1fc 100%);
+            cursor: none;
+        }
+
+        .ui-panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .top-bar {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            gap: 12px;
+            font-weight: 600;
+            border-bottom: 2px solid #ffd966;
+            border-radius: 0 0 40px 40px;
+            pointer-events: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .question-area {
+            background: #fff6e0;
+            padding: 8px 20px;
+            border-radius: 50px;
+            color: #3b5e4c;
+            font-size: 1rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            max-width: 40%;
+            word-break: break-word;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #ffe0a3;
+        }
+        .question-area span {
+            color: #ff9f4a;
+            font-weight: bold;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .nav-btn {
+            background: #ffcf9a;
+            border: none;
+            color: #6b4c3b;
+            font-size: 1.2rem;
+            padding: 6px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.1s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-btn:hover {
+            background: #ffb347;
+            color: white;
+            transform: scale(0.98);
+        }
+        .question-counter {
+            background: #cfe8cf;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: #2d6a4f;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            background: rgba(0,0,0,0.1);
+            padding: 6px 20px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+        }
+        .stats div {
+            color: #2f5d3a;
+            font-weight: 600;
+        }
+        .stats .score-val, .stats .best-val, .stats .lives-val {
+            font-weight: 800;
+            font-size: 1.6rem;
+            margin-left: 6px;
+            color: #f99c2e;
+        }
+        .best-val { color: #6fbf4c; }
+        .lives-val { color: #ff6f61; }
+
+        .game-controls {
+            display: flex;
+            gap: 12px;
+            background: rgba(0,0,0,0.1);
+            padding: 6px 18px;
+            border-radius: 60px;
+            align-items: center;
+        }
+        .mode-display {
+            background: #ffffffcc;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            color: #f68b2c;
+            font-weight: bold;
+        }
+        .ctrl-btn {
+            background: #ffe0b5;
+            border: none;
+            color: #aa6f3c;
+            padding: 4px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.1s;
+            font-family: inherit;
+        }
+        .ctrl-btn:hover {
+            background: #ffc97a;
+            color: #5e3a1f;
+        }
+        .exit-btn {
+            background: #ffb3a6;
+        }
+        .exit-btn:hover {
+            background: #ff8c7a;
+        }
+        .music-btn {
+            background: #c5e0d4;
+        }
+
+        .timer-area {
+            font-size: 1.4rem;
+            background: #ffffffcc;
+            padding: 4px 18px;
+            border-radius: 60px;
+            letter-spacing: 2px;
+            color: #f58a2e;
+            font-weight: bold;
+        }
+
+        .game-message {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            background: #fff4e6cc;
+            backdrop-filter: blur(8px);
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: #cc8b4a;
+            font-size: 0.9rem;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 10;
+            border: 1px solid #ffddb0;
+        }
+
+        /* 模态框可爱风格 */
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,245,215,0.9);
+            backdrop-filter: blur(12px);
+            z-index: 200;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            pointer-events: auto;
+        }
+        .modal-card {
+            background: #fffcf0;
+            border-radius: 3rem;
+            padding: 2rem;
+            text-align: center;
+            border: 3px solid #ffce96;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-width: 90%;
+            width: 450px;
+        }
+        .modal-card h3 {
+            color: #f9a26c;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+        .modal-card p {
+            color: #876b4f;
+            margin-bottom: 1.8rem;
+            font-size: 1.2rem;
+        }
+        .modal-card .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        .modal-card button {
+            background: #ffcf9a;
+            border: none;
+            padding: 10px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #6b4c3b;
+        }
+        .modal-card button:first-child {
+            background: #ffb86b;
+        }
+        .modal-card button:hover {
+            transform: scale(1.02);
+            background: #ffa24b;
+            color: white;
+        }
+
+        /* 选择页面 */
+        .select-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,248,225,0.95);
+            backdrop-filter: blur(12px);
+            z-index: 150;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-family: inherit;
+            pointer-events: auto;
+        }
+        .select-card {
+            background: #fffef7;
+            border-radius: 3rem;
+            max-width: 90%;
+            width: 500px;
+            padding: 2rem;
+            text-align: center;
+            border: 2px solid #ffcf9a;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+        }
+        .select-card h2 {
+            color: #f7b05e;
+            margin-bottom: 1rem;
+        }
+        .select-group {
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+        .select-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #9b6e42;
+        }
+        .select-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 60px;
+            background: #fff2e2;
+            color: #5c3e26;
+            border: 1px solid #ffcf9a;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .confirm-btn {
+            background: #ffcf9a;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            color: #6b4c3b;
+            margin-top: 1rem;
+        }
+        .confirm-btn:hover {
+            background: #ffb86b;
+        }
+
+        .rules-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,245,225,0.96);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: inherit;
+            pointer-events: auto;
+        }
+        .rules-card {
+            background: #fffef7;
+            border-radius: 3rem;
+            max-width: 90%;
+            width: 500px;
+            padding: 2rem;
+            text-align: center;
+            border: 2px solid #ffcf9a;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+        }
+        .rules-card h2 {
+            color: #f7b05e;
+            margin-bottom: 1rem;
+        }
+        .rules-card .content {
+            text-align: left;
+            margin: 1rem 0 1.5rem;
+            line-height: 1.6;
+            color: #6d4c2e;
+        }
+        .start-btn {
+            background: #ffcf9a;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            color: #6b4c3b;
+            margin-top: 1rem;
+        }
+        .start-btn:hover {
+            background: #ffb86b;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            10% { transform: translate(-1px, -2px); }
+            20% { transform: translate(-2px, 0px); }
+            30% { transform: translate(2px, 2px); }
+            40% { transform: translate(1px, -1px); }
+            50% { transform: translate(-1px, 2px); }
+            60% { transform: translate(-2px, 1px); }
+            70% { transform: translate(2px, 1px); }
+            80% { transform: translate(-1px, -1px); }
+            90% { transform: translate(1px, 2px); }
+            100% { transform: translate(1px, -2px); }
+        }
+        .shake-effect {
+            animation: shake 0.5s;
+        }
+
+        @media (max-width: 700px) {
+            .top-bar { padding: 8px 12px; }
+            .question-area { font-size: 0.8rem; max-width: 60%; }
+            .stats div { font-size: 0.8rem; }
+            .stats .score-val { font-size: 1.2rem; }
+            .game-controls { padding: 4px 10px; gap: 6px; }
+            .ctrl-btn { padding: 2px 10px; font-size: 0.7rem; }
+            .timer-area { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <canvas id="gameCanvas" width="1200" height="700"></canvas>
+    <div class="ui-panel">
+        <div class="top-bar">
+            <div class="question-area">
+                <span>🎯</span>
+                <span id="currentQuestion">加载题目...</span>
+                <div class="nav-buttons">
+                    <button id="nextQuestionBtn" class="nav-btn">下一题 ▶</button>
+                    <div class="question-counter" id="questionCounter">1/3</div>
+                </div>
+            </div>
+            <div class="stats">
+                <div>🍬 得分 <span id="scoreDisplay" class="score-val">0</span></div>
+                <div>🏆 最高 <span id="bestDisplay" class="best-val">0</span></div>
+                <div>❤️ 生命 <span id="livesDisplay" class="lives-val">100</span></div>
+            </div>
+            <div class="game-controls">
+                <div class="mode-display" id="modeDisplay">无限模式</div>
+                <button id="pauseResumeBtn" class="ctrl-btn">⏸️ 暂停</button>
+                <button id="musicToggleBtn" class="ctrl-btn music-btn">🔊 音乐</button>
+                <button id="exitGameBtn" class="ctrl-btn exit-btn">🚪 退出</button>
+            </div>
+            <div class="timer-area" id="timerText">∞ 无限</div>
+        </div>
+    </div>
+    <div class="game-message" id="gameMsg">✨ 移动可爱准星 → 瞄准正确选项 → 射击得分 ✨</div>
+
+    <div id="gameoverModal" class="modal"><div class="modal-card"><h3>💔 游戏结束</h3><p>抱歉，您的生命值已经全部消耗完！游戏结束。</p><div class="button-group"><button id="restartBtn">🔄 再玩一次</button><button id="exitFromGameoverBtn">🚪 退出游戏</button></div></div></div>
+    <div id="victoryModal" class="modal"><div class="modal-card"><h3>🎉 恭喜通关 🎉</h3><p id="victoryMessage">太棒了！您已完成全部题目，生命值还剩XX！<br>您的得分：XXX</p><div class="button-group"><button id="victoryRestartBtn">🔄 再玩一次</button><button id="victoryExitBtn">🚪 退出游戏</button></div></div></div>
+    <div id="timeoutModal" class="modal"><div class="modal-card"><h3>⏰ 时间到</h3><p id="timeoutMessage">60秒已结束，您的得分是XX，生命值还剩xx</p><div class="button-group"><button id="timeoutContinueBtn">▶ 继续游戏</button><button id="timeoutExitBtn">🚪 退出游戏</button></div></div></div>
+
+    <div id="rulesOverlay" class="rules-overlay">
+        <div class="rules-card">
+            <h2>🎯 医考狙击手</h2>
+            <div class="content">
+                <p><strong>📚 题库来源：阿虎医考</strong></p>
+                <p><strong>🔫 玩法速览</strong></p>
+                <p>✨ 一道选择题飞到你眼前，选项化身 莫兰迪色泡泡 在空中飘浮 ✨<br>
+                🎯 移动 可爱星星准星 瞄准，开火射击！💥<br>
+                ✅ 打中 正确答案 → +10分，自动换题<br>
+                ❌ 打中 错误答案 or 让正确答案溜走 → 💔 损失1点生命<br>
+                🛡️ 无限模式：初始生命 100，累计不重置<br>
+                ⏱️ 限时模式：初始生命 10，60秒极速闯关<br>
+                🏆 通关条件：答完当前模块所有题目！<br>
+                开始你的狙击，做最准的医考射手！</p>
+            </div>
+            <button class="start-btn" id="showSelectBtn">🔫 开始狙击</button>
+        </div>
+    </div>
+
+    <div id="selectOverlay" class="select-overlay">
+        <div class="select-card">
+            <h2>⚙️ 游戏设置</h2>
+            <div class="select-group"><label>🎮 选择模式：</label><select id="modeSelect"><option value="infinite">♾️ 无限模式（生命值100，累计）</option><option value="timed">⏱️ 60秒限时挑战（生命值10）</option></select></div>
+            <div class="select-group"><label>📚 选择题库：</label><select id="subjectSelect"><option value="tcm">🌿 中医</option><option value="integrated">🩺 中西医结合</option><option value="clinical">🏥 临床医学</option></select></div>
+            <div class="select-group"><label>📖 选择模块：</label><select id="moduleSelect"><option value="basic">基础知识</option><option value="related">相关专业知识</option><option value="professional">专业知识</option><option value="practice">专业实践能力</option></select></div>
+            <button class="confirm-btn" id="confirmStartBtn">✅ 确认开始</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ======================= 音效 =======================
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let bgmSources = [];
+        let bgmGain = null;
+        let bgmEnabled = true;
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            if (type === 'correct') {
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
+                osc.type = 'sine';
+                osc.start();
+                osc.stop(now + 0.4);
+            } else if (type === 'wrong') {
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(200, now + 0.3);
+                osc.type = 'triangle';
+                osc.start();
+                osc.stop(now + 0.5);
+            } else if (type === 'gameover') {
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.exponentialRampToValueAtTime(50, now + 1.5);
+                osc.type = 'sine';
+                osc.start();
+                osc.stop(now + 1.8);
+            } else if (type === 'victory') {
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+                const notes = [523, 587, 659, 784, 880];
+                for (let i = 0; i < notes.length; i++) {
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+                    gain2.gain.setValueAtTime(0.15, now + i * 0.1);
+                    gain2.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.3);
+                    osc2.frequency.value = notes[i];
+                    osc2.type = 'sine';
+                    osc2.start(now + i * 0.1);
+                    osc2.stop(now + i * 0.1 + 0.3);
+                }
+            }
+        }
+
+        function shakeScreen() {
+            if (navigator.vibrate) navigator.vibrate(200);
+            const container = document.querySelector('.game-container');
+            if (container) {
+                container.classList.add('shake-effect');
+                setTimeout(() => container.classList.remove('shake-effect'), 500);
+            }
+        }
+
+        // 彩带特效
+        let confettiParticles = [];
+        function startConfettiForCorrect() {
+            for (let i = 0; i < 60; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: -20 - Math.random() * 100,
+                    width: Math.random() * 8 + 4,
+                    height: Math.random() * 4 + 2,
+                    speedY: Math.random() * 3 + 2,
+                    speedX: (Math.random() - 0.5) * 2,
+                    color: `hsl(${Math.random() * 360}, 50%, 70%)`,
+                    alpha: 1,
+                });
+            }
+            setTimeout(() => { confettiParticles = []; }, 1500);
+        }
+        function drawConfettiForCorrect() {
+            for (let i=0; i<confettiParticles.length; i++) {
+                const p = confettiParticles[i];
+                p.x += p.speedX; p.y += p.speedY;
+                p.alpha -= 0.02;
+                if (p.y > canvas.height || p.alpha <= 0) { confettiParticles.splice(i,1); i--; continue; }
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.width, p.height); ctx.restore();
+            }
+        }
+
+        // 烟花特效
+        let fireworks = [];
+        function startFireworks() {
+            for (let i=0;i<100;i++) {
+                fireworks.push({
+                    x: canvas.width/2 + (Math.random()-0.5)*canvas.width*0.6,
+                    y: canvas.height/2 + (Math.random()-0.5)*canvas.height*0.5,
+                    vx: (Math.random()-0.5)*6, vy: (Math.random()-0.5)*6 - 2,
+                    size: Math.random()*4+2, color: `hsl(${Math.random()*360}, 70%, 65%)`, alpha: 1
+                });
+            }
+            for (let i=0;i<30;i++) {
+                fireworks.push({
+                    x: canvas.width/2 + (Math.random()-0.5)*150,
+                    y: canvas.height-50,
+                    vx: (Math.random()-0.5)*3, vy: -Math.random()*8-5,
+                    size: Math.random()*5+3, color: `hsl(${Math.random()*360}, 75%, 65%)`, alpha: 1
+                });
+            }
+            setTimeout(() => { fireworks = []; }, 2000);
+        }
+        function drawFireworks() {
+            for (let i=0;i<fireworks.length;i++) {
+                const p = fireworks[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.alpha -= 0.02;
+                if (p.y > canvas.height || p.alpha <= 0) { fireworks.splice(i,1); i--; continue; }
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill(); ctx.restore();
+            }
+        }
+
+        // BGM
+        function initAudioContext() { if(audioCtx) return; audioCtx = new AudioContext(); bgmGain = audioCtx.createGain(); bgmGain.gain.value = bgmEnabled ? 0.6 : 0; bgmGain.connect(audioCtx.destination); startBackgroundMusic(); }
+        function startBackgroundMusic() { if(!audioCtx||!bgmGain) return; stopBackgroundMusic(); const drone = audioCtx.createOscillator(); const droneGain = audioCtx.createGain(); drone.type = 'sine'; drone.frequency.value = 65; droneGain.gain.value = 0.5; drone.connect(droneGain); droneGain.connect(bgmGain); drone.start(); let heartbeatInterval = setInterval(()=>{ if(bgmEnabled && audioCtx && bgmGain && bgmGain.gain.value>0){ const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type='triangle'; osc.frequency.value=130; gain.gain.setValueAtTime(0.3, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+0.3); osc.connect(gain); gain.connect(bgmGain); osc.start(); osc.stop(audioCtx.currentTime+0.3); } },1200); bgmSources.push({drone, droneGain, heartbeatInterval}); }
+        function stopBackgroundMusic() { bgmSources.forEach(s=>{ try{ s.drone.stop(); s.droneGain.disconnect(); clearInterval(s.heartbeatInterval); }catch(e){} }); bgmSources=[]; }
+        function setMusicEnabled(enabled) { bgmEnabled = enabled; if(bgmGain) bgmGain.gain.value = enabled ? 0.6 : 0; const btn = document.getElementById('musicToggleBtn'); if(btn) btn.innerHTML = enabled ? '🔊 音乐' : '🔇 静音'; }
+        function toggleMusic() { setMusicEnabled(!bgmEnabled); }
+
+        // ======================= 题库 =======================
+        const TCM_QUESTIONS = {
+            basic: [{ text:"中医理论中“五脏”指的是？", options:["心肝脾肺肾","心肝脾肺胆","心肝脾肺胃","心肝脾肺肠"], correct:"心肝脾肺肾"},{ text:"“六淫”中属于阳邪的是？", options:["风、寒、暑","风、暑、火","寒、湿、燥","火、燥、寒"], correct:"风、暑、火"}],
+            related: [{ text:"“君臣佐使”中“君”药的作用是？", options:["辅助治疗","调和诸药","主要治疗","降低毒性"], correct:"主要治疗"},{ text:"下列哪项是“四气”的内容？", options:["寒热温凉","辛甘酸苦","升降浮沉","补泻润燥"], correct:"寒热温凉"}],
+            professional: [{ text:"治疗风寒感冒的首选方剂是？", options:["银翘散","麻黄汤","桑菊饮","桂枝汤"], correct:"麻黄汤"},{ text:"“补中益气汤”的主治是？", options:["脾胃虚弱","中气下陷","气阴两虚","湿热内蕴"], correct:"中气下陷"}],
+            practice: [{ text:"针灸治疗便秘的主穴是？", options:["天枢、大肠俞","中脘、足三里","关元、气海","内关、合谷"], correct:"天枢、大肠俞"},{ text:"推拿治疗小儿腹泻的常用手法是？", options:["摩腹","捏脊","揉脐","以上都是"], correct:"以上都是"}]
+        };
+        const INTEGRATED_QUESTIONS = {
+            basic: [{ text:"中西医结合治疗高血压的优势是？", options:["协同降压","减少副作用","改善症状","以上都是"], correct:"以上都是"},{ text:"“证”与“病”在中西医结合中的关系是？", options:["病是证的综合","证是病的表现","病与证无关","病是全局，证是阶段"], correct:"病是全局，证是阶段"}],
+            related: [{ text:"中西医结合治疗糖尿病的常用中药是？", options:["黄连素","黄芪","葛根","以上都是"], correct:"以上都是"},{ text:"下列哪项属于中西医结合的研究方法？", options:["辨证与辨病结合","单一中药治疗","纯西医疗法","忽视中医理论"], correct:"辨证与辨病结合"}],
+            professional: [{ text:"中西医结合治疗肿瘤的原则是？", options:["扶正祛邪","攻补兼施","个体化治疗","以上都是"], correct:"以上都是"},{ text:"中西医结合治疗慢性胃炎的优势不包括？", options:["改善症状","根除Hp","减少复发","缩短病程"], correct:"根除Hp"}],
+            practice: [{ text:"中西医结合治疗中风后遗症的常用方法是？", options:["针灸+康复","中药+西药","理疗+按摩","以上都是"], correct:"以上都是"},{ text:"中西医结合治疗冠心病心绞痛常用的中药是？", options:["丹参","三七","川芎","以上都是"], correct:"以上都是"}]
+        };
+        const CLINICAL_QUESTIONS = {
+            basic: [{ text:"临床诊断心肌梗死最特异的酶学指标是？", options:["CK-MB","LDH","AST","ALT"], correct:"CK-MB"},{ text:"治疗社区获得性肺炎的首选抗生素是？", options:["青霉素","头孢曲松","阿奇霉素","左氧氟沙星"], correct:"阿奇霉素"}],
+            related: [{ text:"高血压急症的首选降压药物是？", options:["硝普钠","卡托普利","美托洛尔","呋塞米"], correct:"硝普钠"},{ text:"心力衰竭最常见的诱因是？", options:["感染","心律失常","劳累","妊娠"], correct:"感染"}],
+            professional: [{ text:"诊断糖尿病最常用的指标是？", options:["空腹血糖","餐后血糖","糖化血红蛋白","尿糖"], correct:"空腹血糖"},{ text:"慢性肾衰竭最常见的病因是？", options:["糖尿病肾病","高血压肾病","慢性肾炎","多囊肾"], correct:"慢性肾炎"}],
+            practice: [{ text:"心肺复苏时胸外按压的深度至少为？", options:["2cm","3cm","4cm","5cm"], correct:"5cm"},{ text:"气道异物梗阻的急救方法是？", options:["海姆立克法","拍背法","胸外按压","等待救援"], correct:"海姆立克法"}]
+        };
+
+        let currentSubject = "tcm", currentModule = "basic", currentQuestionSet = TCM_QUESTIONS.basic, TOTAL_QUESTIONS = 2;
+        let gameRunning = false, paused = false, score = 0, lives = 100, bestScore = localStorage.getItem('medShootBest')?parseInt(localStorage.getItem('medShootBest')):0, gameMode = "infinite", timeLeft = 60, timerInterval = null;
+        let currentQuestionIndex = 0, currentQuestion = null, currentOptions = [], currentCorrect = "";
+        let enemies = [], nextId = 1, aimX, aimY, lastSpawnTime = 0, SPAWN_INTERVAL = 800, MAX_ENEMIES = 4, BASE_SPEED = 0.6;
+        let centerMessage = { text: "", color: "", expireTime: 0 }, gameOverFlag = false, victoryFlag = false, timeOutModalShown = false;
+
+        const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+        const currentQuestionSpan = document.getElementById('currentQuestion'), scoreDisplaySpan = document.getElementById('scoreDisplay'), bestDisplaySpan = document.getElementById('bestDisplay'), livesDisplaySpan = document.getElementById('livesDisplay'), timerTextSpan = document.getElementById('timerText'), gameMsgSpan = document.getElementById('gameMsg'), questionCounterSpan = document.getElementById('questionCounter'), modeDisplaySpan = document.getElementById('modeDisplay'), pauseResumeBtn = document.getElementById('pauseResumeBtn'), exitGameBtn = document.getElementById('exitGameBtn'), musicToggleBtn = document.getElementById('musicToggleBtn'), nextBtn = document.getElementById('nextQuestionBtn'), rulesOverlay = document.getElementById('rulesOverlay'), selectOverlay = document.getElementById('selectOverlay'), gameoverModal = document.getElementById('gameoverModal'), victoryModal = document.getElementById('victoryModal'), timeoutModal = document.getElementById('timeoutModal'), timeoutMessageSpan = document.getElementById('timeoutMessage'), victoryMessageSpan = document.getElementById('victoryMessage'), restartBtn = document.getElementById('restartBtn'), exitFromGameoverBtn = document.getElementById('exitFromGameoverBtn'), victoryRestartBtn = document.getElementById('victoryRestartBtn'), victoryExitBtn = document.getElementById('victoryExitBtn'), timeoutContinueBtn = document.getElementById('timeoutContinueBtn'), timeoutExitBtn = document.getElementById('timeoutExitBtn'), showSelectBtn = document.getElementById('showSelectBtn'), confirmStartBtn = document.getElementById('confirmStartBtn'), modeSelect = document.getElementById('modeSelect'), subjectSelect = document.getElementById('subjectSelect'), moduleSelect = document.getElementById('moduleSelect');
+
+        function resizeCanvas() { 
+            const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight; 
+            canvas.width = w; 
+            canvas.height = h; 
+            aimX = canvas.width/2; 
+            aimY = canvas.height/2; 
+            initStars(); // 在canvas尺寸确定后再生成星星
+        }
+        window.addEventListener('resize', () => { resizeCanvas(); });
+
+        function updateUI() { scoreDisplaySpan.innerText = score; bestDisplaySpan.innerText = bestScore; livesDisplaySpan.innerText = lives; if(currentQuestion) currentQuestionSpan.innerText = currentQuestion.text; if(gameMode==='timed') timerTextSpan.innerText = `⏱️ ${Math.max(0,timeLeft)}秒`; else timerTextSpan.innerText = '∞ 无限'; questionCounterSpan.innerText = `${currentQuestionIndex+1}/${TOTAL_QUESTIONS}`; modeDisplaySpan.innerText = gameMode==='infinite'?'无限模式':'限时模式'; }
+        function updateBestScore() { if(score>bestScore){ bestScore=score; localStorage.setItem('medShootBest',bestScore); bestDisplaySpan.innerText=bestScore; } }
+        function getRadiusByText(word) { let w=0; for(let ch of word) w += /[\u4e00-\u9fa5]/.test(ch)?16:10; return Math.max(48, Math.min(100, w/1.6+18)); }
+        function isOverlap(x1,y1,r1,x2,y2,r2) { return Math.hypot(x1-x2, y1-y2) < (r1+r2+12); }
+        function getNonOverlapPosition(radius, existing, maxAttempts=30) { const minX=canvas.width*0.25, maxX=canvas.width*0.75, minY=canvas.height*0.25, maxY=canvas.height*0.75; for(let a=0;a<maxAttempts;a++){ let x = Math.random()*(maxX-minX)+minX, y=Math.random()*(maxY-minY)+minY; x=Math.min(Math.max(x,radius+15),canvas.width-radius-15); y=Math.min(Math.max(y,radius+15),canvas.height-radius-15); if(!existing.some(e=>isOverlap(x,y,radius,e.x,e.y,e.radius))) return {x,y}; } return {x:Math.random()*(canvas.width-2*radius)+radius, y:Math.random()*(canvas.height-2*radius)+radius}; }
+        function spawnEnemiesForCurrentQuestion() { enemies=[]; if(!currentOptions) return; for(let opt of currentOptions){ const r=getRadiusByText(opt); const {x,y}=getNonOverlapPosition(r,enemies); const hue = Math.random() * 360; const sat = 30 + Math.random() * 15; const light = 65 + Math.random() * 10; enemies.push({id:nextId++,x,y,word:opt,isCorrect:opt===currentCorrect,radius:r,color:`hsl(${hue}, ${sat}%, ${light}%)`}); } }
+        function addSingleEnemy(isCorrect, existing){ let opt = isCorrect?currentCorrect:currentOptions.filter(o=>o!==currentCorrect)[Math.floor(Math.random()*currentOptions.filter(o=>o!==currentCorrect).length)]; if(!opt) return null; const r=getRadiusByText(opt); const {x,y}=getNonOverlapPosition(r,existing); const hue = Math.random() * 360; const sat = 30 + Math.random() * 15; const light = 65 + Math.random() * 10; return {id:nextId++,x,y,word:opt,isCorrect,radius:r,color:`hsl(${hue}, ${sat}%, ${light}%)`}; }
+        function loadQuestion(index){ if(index<0) index=0; if(index>=TOTAL_QUESTIONS){ if(gameRunning && !victoryFlag){ victoryFlag=true; gameRunning=false; if(timerInterval) clearInterval(timerInterval); victoryMessageSpan.innerHTML = `太棒了！您已完成全部题目，生命值还剩${lives}！<br>您的得分：${score}`; victoryModal.style.display='flex'; playSound('victory'); startFireworks(); } return false; } currentQuestionIndex=index; currentQuestion=currentQuestionSet[currentQuestionIndex]; currentOptions=[...currentQuestion.options]; currentCorrect=currentQuestion.correct; currentQuestionSpan.innerText=currentQuestion.text; if(canvas.width && canvas.height) spawnEnemiesForCurrentQuestion(); updateUI(); gameMsgSpan.innerText=`📖 第${currentQuestionIndex+1}/${TOTAL_QUESTIONS}题：${currentQuestion.text}`; setTimeout(()=>{ if(gameRunning && !paused) gameMsgSpan.innerText="🔫 射击正确选项得分！"; },2000); return true; }
+        function nextQuestion(){ if(!gameRunning||paused) return; loadQuestion(currentQuestionIndex+1); }
+        function updateEnemies(){ if(paused) return; for(let i=0;i<enemies.length;i++){ const e=enemies[i]; let dx=e.x-aimX, dy=e.y-aimY, len=Math.hypot(dx,dy); if(len<0.1) len=0.1; let dirX=dx/len, dirY=dy/len; e.x+=dirX*BASE_SPEED; e.y+=dirY*BASE_SPEED; if(e.x+e.radius<0||e.x-e.radius>canvas.width||e.y+e.radius<0||e.y-e.radius>canvas.height){ if(e.isCorrect){ lives--; centerMessage={text:`❌ 正确选项逃出！ -1生命`,color:"#ff8a7a",expireTime:Date.now()+2000}; playSound('wrong'); shakeScreen(); if(lives<=0) gameOver(); updateUI(); spawnEnemiesForCurrentQuestion(); }else{ enemies.splice(i,1); i--; let newE=addSingleEnemy(false,enemies); if(newE) enemies.push(newE); } continue; } } if(enemies.length<4 && gameRunning && !paused){ let missing=4-enemies.length; for(let i=0;i<missing;i++){ let newE; if(enemies.filter(e=>e.isCorrect).length===0) newE=addSingleEnemy(true,enemies); else{ let useCorrect=Math.random()<0.3; newE=addSingleEnemy(useCorrect,enemies); } if(newE) enemies.push(newE); } } }
+        function shoot(clickX,clickY){ if(!gameRunning||paused) return false; let hitIndex=-1; for(let i=0;i<enemies.length;i++){ if(Math.hypot(clickX-enemies[i].x, clickY-enemies[i].y) <= enemies[i].radius){ hitIndex=i; break; } } if(hitIndex===-1) return false; const target=enemies[hitIndex]; if(target.isCorrect){ score+=10; updateBestScore(); centerMessage={text:`✅ 正确！ +10分`,color:"#a3e4a3",expireTime:Date.now()+2000}; playSound('correct'); startConfettiForCorrect(); updateUI(); nextQuestion(); }else{ lives--; centerMessage={text:`❌ 错误！ "${target.word}" 不是正确答案 -1生命`,color:"#ffb3a6",expireTime:Date.now()+2000}; playSound('wrong'); shakeScreen(); updateUI(); if(lives<=0) gameOver(); else{ enemies.splice(hitIndex,1); let newE=addSingleEnemy(false,enemies); if(newE) enemies.push(newE); } } return true; }
+        function gameOver(){ if(!gameRunning) return; gameRunning=false; if(timerInterval) clearInterval(timerInterval); gameMsgSpan.innerText=`💀 游戏结束！ 最终得分: ${score}  点击「再玩一次」继续 💀`; if(!gameOverFlag){ gameOverFlag=true; playSound('gameover'); shakeScreen(); gameoverModal.style.display='flex'; } }
+        function showTimeOutModal(){ if(timeOutModalShown) return; timeOutModalShown=true; gameRunning=false; if(timerInterval) clearInterval(timerInterval); timeoutMessageSpan.innerHTML=`60秒已结束，您的得分是${score}，生命值还剩${lives}`; timeoutModal.style.display='flex'; shakeScreen(); }
+        function continueAfterTimeout(){ timeoutModal.style.display='none'; timeOutModalShown=false; timeLeft=60; gameRunning=true; startTimer(); updateUI(); gameMsgSpan.innerText="⏰ 时间重置，继续狙击！"; setTimeout(()=>{ if(gameRunning && !paused) gameMsgSpan.innerText="🔫 射击正确选项得分！"; },2000); }
+        function exitToMenu(){ if(timerInterval) clearInterval(timerInterval); gameRunning=false; gameOverFlag=false; victoryFlag=false; timeOutModalShown=false; gameoverModal.style.display='none'; victoryModal.style.display='none'; timeoutModal.style.display='none'; selectOverlay.style.display='none'; rulesOverlay.style.display='flex'; lives=0; setMusicEnabled(false); stopBackgroundMusic(); }
+        function startTimer(){ if(timerInterval) clearInterval(timerInterval); if(gameMode!=='timed') return; timerInterval=setInterval(()=>{ if(!gameRunning||paused) return; if(timeLeft>0){ timeLeft--; updateUI(); if(timeLeft<=0){ clearInterval(timerInterval); timerInterval=null; if(gameRunning) showTimeOutModal(); } } },1000); }
+        function togglePause(){ if(!gameRunning) return; paused=!paused; pauseResumeBtn.innerText=paused?'▶️ 继续':'⏸️ 暂停'; if(!paused && gameMode==='timed' && timeLeft>0 && !timerInterval) startTimer(); gameMsgSpan.innerText=paused?'⏸ 游戏已暂停':'🔫 游戏继续'; setTimeout(()=>{ if(gameRunning && !paused) gameMsgSpan.innerText="🔫 射击正确选项得分！"; },1500); }
+        function restartGameWithCurrentSettings(){ if(timerInterval) clearInterval(timerInterval); gameRunning=true; paused=false; pauseResumeBtn.innerText='⏸️ 暂停'; gameOverFlag=false; victoryFlag=false; timeOutModalShown=false; gameoverModal.style.display='none'; victoryModal.style.display='none'; timeoutModal.style.display='none'; score=0; if(gameMode==='timed'){ lives=10; timeLeft=60; } currentQuestionIndex=-1; loadQuestion(0); updateUI(); if(gameMode==='timed') startTimer(); else timerTextSpan.innerText='∞ 无限'; gameMsgSpan.innerText="🔫 游戏继续！射击正确选项得分！"; }
+        function openSettings(){ if(timerInterval) clearInterval(timerInterval); gameRunning=false; gameoverModal.style.display='none'; victoryModal.style.display='none'; timeoutModal.style.display='none'; selectOverlay.style.display='flex'; }
+        function applySettingsAndStart(){ const selectedMode=modeSelect.value, selectedSubject=subjectSelect.value, selectedModule=moduleSelect.value; if(selectedMode==='infinite'){ if(lives<=0) lives=100; }else{ lives=10; } gameMode=selectedMode; if(gameMode==='timed'){ timeLeft=60; timerTextSpan.innerText=`⏱️ 60秒`; }else{ timerTextSpan.innerText='∞ 无限'; } score=0; paused=false; pauseResumeBtn.innerText='⏸️ 暂停'; currentSubject=selectedSubject; currentModule=selectedModule; let subjectData; if(currentSubject==='tcm') subjectData=TCM_QUESTIONS; else if(currentSubject==='integrated') subjectData=INTEGRATED_QUESTIONS; else subjectData=CLINICAL_QUESTIONS; currentQuestionSet=subjectData[currentModule]; if(!currentQuestionSet) currentQuestionSet=subjectData.basic; TOTAL_QUESTIONS=currentQuestionSet.length; currentQuestionIndex=-1; gameRunning=true; gameOverFlag=false; victoryFlag=false; timeOutModalShown=false; loadQuestion(0); updateUI(); if(gameMode==='timed') startTimer(); gameMsgSpan.innerText="🔫 新设置已应用！射击正确选项得分！"; selectOverlay.style.display='none'; if(!audioCtx){ initAudioContext(); setMusicEnabled(true); }else if(audioCtx.state==='suspended'){ audioCtx.resume().then(()=>setMusicEnabled(true)); }else{ setMusicEnabled(true); startBackgroundMusic(); } }
+        function startGameSession(){ rulesOverlay.style.display='none'; selectOverlay.style.display='flex'; }
+        function confirmStart(){ selectOverlay.style.display='none'; resizeCanvas(); applySettingsAndStart(); if(!canvasEventsBound){ bindEvents(); canvasEventsBound=true; } if(!animationId) animationId=requestAnimationFrame(animate); if(!audioCtx){ initAudioContext(); setMusicEnabled(true); }else if(audioCtx.state==='suspended') audioCtx.resume().then(()=>setMusicEnabled(true)); else{ setMusicEnabled(true); startBackgroundMusic(); } }
+
+        // 星星背景
+        let stars = [];
+        function initStars() {
+            if(!canvas || !canvas.width || !canvas.height) return;
+            stars = [];
+            for(let i=0;i<200;i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2.5 + 1,
+                    alpha: Math.random() * 0.5 + 0.3,
+                    twinkleSpeed: 0.02 + Math.random() * 0.03,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        function drawStars() {
+            for(let s of stars) {
+                if(!canvas || !ctx) return;
+                let alpha = s.alpha + Math.sin(Date.now() * s.twinkleSpeed + s.phase) * 0.2;
+                alpha = Math.min(0.9, Math.max(0.2, alpha));
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = "#fff9e0";
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI*2);
+                ctx.fill();
+                // 星芒
+                ctx.beginPath();
+                for(let i=0;i<4;i++) {
+                    let angle = i * Math.PI/2;
+                    let dx = Math.cos(angle) * s.radius * 2;
+                    let dy = Math.sin(angle) * s.radius * 2;
+                    ctx.moveTo(s.x, s.y);
+                    ctx.lineTo(s.x+dx, s.y+dy);
+                }
+                ctx.strokeStyle = "#fff9e0";
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function draw3DBubble(e) {
+            const grad = ctx.createRadialGradient(e.x-e.radius*0.25, e.y-e.radius*0.25, e.radius*0.2, e.x, e.y, e.radius);
+            grad.addColorStop(0, `hsl(${e.color.match(/\d+/)?.[0]||0}, ${e.color.match(/,\s*(\d+)%/)?.[1]||35}%, 80%)`);
+            grad.addColorStop(0.7, e.color);
+            grad.addColorStop(1, `hsl(${e.color.match(/\d+/)?.[0]||0}, ${e.color.match(/,\s*(\d+)%/)?.[1]||35}%, 55%)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath(); ctx.arc(e.x, e.y, e.radius, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(e.x - e.radius*0.2, e.y - e.radius*0.2, e.radius*0.2, 0, Math.PI*2); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fill();
+        }
+        function drawAim() {
+            ctx.save(); ctx.shadowBlur=0;
+            ctx.beginPath(); ctx.moveTo(aimX, aimY-15); ctx.lineTo(aimX+5, aimY-5); ctx.lineTo(aimX+15, aimY); ctx.lineTo(aimX+5, aimY+5); ctx.lineTo(aimX, aimY+15); ctx.lineTo(aimX-5, aimY+5); ctx.lineTo(aimX-15, aimY); ctx.lineTo(aimX-5, aimY-5); ctx.closePath();
+            ctx.fillStyle = '#ffb7b2'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth=2; ctx.stroke();
+            ctx.restore();
+        }
+        function drawEnemies(){ for(let e of enemies){ ctx.save(); draw3DBubble(e); ctx.fillStyle='#4a2e1e'; ctx.shadowBlur=4; let fontSize=Math.max(18,Math.min(30,e.radius/2.2)); ctx.font=`bold ${fontSize}px "Quicksand", "Segoe UI"`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(e.word, e.x, e.y); ctx.restore(); } }
+        function drawCenterMessage(){ if(centerMessage.expireTime>Date.now() && centerMessage.text){ ctx.save(); ctx.font='bold 32px "Quicksand"'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=centerMessage.color; ctx.shadowBlur=4; ctx.fillText(centerMessage.text, canvas.width/2, canvas.height/2); ctx.restore(); } }
+        function drawGameStatus(){ if(!gameRunning && gameoverModal.style.display!=='flex' && victoryModal.style.display!=='flex' && timeoutModal.style.display!=='flex'){ ctx.font='bold 28px "Quicksand"'; ctx.fillStyle='#f9b45b'; ctx.fillText("✨ GAME OVER ✨", canvas.width/2-110, canvas.height/2+60); } }
+        let animationId=null;
+        function animate(timestamp){ if(!canvas||!ctx) return; if(gameRunning && !paused){ updateEnemies(); updateUI(); if(lives<=0) gameOver(); if(gameMode==='timed' && timeLeft<=0 && gameRunning){ gameRunning=false; if(timerInterval) clearInterval(timerInterval); gameMsgSpan.innerText=`⏰ 时间到！ 得分: ${score}`; } } ctx.clearRect(0,0,canvas.width,canvas.height); drawStars(); drawEnemies(); drawCenterMessage(); drawAim(); drawGameStatus(); drawConfettiForCorrect(); drawFireworks(); animationId=requestAnimationFrame(animate); }
+        let canvasEventsBound=false;
+        function handleMove(clientX,clientY){ const rect=canvas.getBoundingClientRect(); const scaleX=canvas.width/rect.width, scaleY=canvas.height/rect.height; let cx=(clientX-rect.left)*scaleX, cy=(clientY-rect.top)*scaleY; aimX=Math.min(Math.max(cx,0),canvas.width); aimY=Math.min(Math.max(cy,0),canvas.height); }
+        function handleShoot(clientX,clientY){ if(!gameRunning||paused) return; const rect=canvas.getBoundingClientRect(); const scaleX=canvas.width/rect.width, scaleY=canvas.height/rect.height; let cx=(clientX-rect.left)*scaleX, cy=(clientY-rect.top)*scaleY; if(cx>=0 && cx<=canvas.width && cy>=0 && cy<=canvas.height) shoot(cx,cy); }
+        function bindEvents(){ canvas.addEventListener('mousemove',e=>handleMove(e.clientX,e.clientY)); canvas.addEventListener('click',e=>handleShoot(e.clientX,e.clientY)); canvas.addEventListener('touchmove',e=>{ e.preventDefault(); if(e.touches.length) handleMove(e.touches[0].clientX, e.touches[0].clientY); }); canvas.addEventListener('touchstart',e=>{ e.preventDefault(); if(e.touches.length) handleShoot(e.touches[0].clientX, e.touches[0].clientY); }); }
+        showSelectBtn.onclick=startGameSession; confirmStartBtn.onclick=confirmStart; pauseResumeBtn.onclick=togglePause; exitGameBtn.onclick=exitToMenu; musicToggleBtn.onclick=toggleMusic; nextBtn.onclick=()=>{ if(gameRunning && !paused) nextQuestion(); }; restartBtn.onclick=openSettings; exitFromGameoverBtn.onclick=exitToMenu; victoryRestartBtn.onclick=openSettings; victoryExitBtn.onclick=exitToMenu; timeoutContinueBtn.onclick=continueAfterTimeout; timeoutExitBtn.onclick=exitToMenu; resizeCanvas(); rulesOverlay.style.display='flex'; selectOverlay.style.display='none'; gameoverModal.style.display='none'; victoryModal.style.display='none'; timeoutModal.style.display='none'; gameRunning=false; paused=false;
+    })();
+</script>
+</body>
+</html>
